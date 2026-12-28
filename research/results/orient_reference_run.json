@@ -1,0 +1,19 @@
+{
+  "project": "DARK LIGHT ORIENT-001",
+  "experiment": "TRIAD attitude estimate using two non-parallel reference vectors",
+  "data": "Synthetic simulation; no spacecraft telemetry or flight hardware",
+  "random_seed": 7,
+  "trials": 1000,
+  "assumed_vector_noise_sigma_deg": 0.25,
+  "mean_attitude_error_deg": 0.4003294107489743,
+  "median_attitude_error_deg": 0.3865977131612518,
+  "p95_attitude_error_deg": 0.6913239151245626,
+  "max_attitude_error_deg": 1.0500567324138332,
+  "execution_note": "Reference run reproduced in a Python environment with NumPy 2.3.5 and SciPy 1.17.0 on 2026-12-28. Re-run research/orient/orient_sim.py to regenerate.",
+  "limitations": [
+    "Ideal reference directions; no ephemeris or geomagnetic-field errors.",
+    "No gyro propagation, bias estimation, sensor outages, or spacecraft dynamics.",
+    "TRIAD is a deterministic two-vector estimator, not a complete ADCS.",
+    "Synthetic values depend on the stated noise model and are not flight performance."
+  ]
+}
