@@ -21,6 +21,16 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
+## Run tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Run EXO-SCAN on GitHub
+
+Open the repository's **Actions** tab, select **EXO-SCAN TESS analysis**, choose **Run workflow**, enter a target (default: Pi Mensae), and select the MAST author. When the run completes, download the `exo-scan` artifact from the workflow run page. It contains the diagnostic plot and JSON report. This workflow fetches public MAST data; the actual result depends on the selected target and available sectors.
+
 Run a track:
 
 ```bash
