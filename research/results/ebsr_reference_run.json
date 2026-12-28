@@ -1,0 +1,22 @@
+{
+  "project": "DARK LIGHT EBSR-001",
+  "experiment": "Synthetic translating-edge event stream",
+  "data": "Synthetic simulation; no physical event-camera recording",
+  "random_seed": 11,
+  "event_count": 179072,
+  "time_bins": 24,
+  "ground_truth_edge_start_px": 20.0,
+  "ground_truth_edge_end_px": 103.3,
+  "estimated_edge_start_px": 18.468695652173917,
+  "estimated_edge_end_px": 102.53130434782614,
+  "estimated_displacement_px_over_sequence": 84.06260869565222,
+  "trajectory_rmse_px": 1.1971023802483594,
+  "trajectory_mae_px": 1.1499999999999957,
+  "execution_note": "Reference run reproduced in a Python environment with NumPy 2.3.5 on 2026-12-28. Re-run research/ebsr/event_reconstruction.py to regenerate the event archive, plot, and JSON report.",
+  "limitations": [
+    "One-dimensional constant-velocity edge, not a general scene.",
+    "Synthetic contrast threshold and noise; real sensors have refractory periods, latency, mismatch, and background activity.",
+    "Temporal binning discards some of the asynchronous timing information.",
+    "No depth reconstruction, camera motion estimation, or physical spacetime inference."
+  ]
+}
