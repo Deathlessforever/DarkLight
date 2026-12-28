@@ -71,7 +71,9 @@ def run(output: Path = Path("research/outputs/ebsr")) -> dict:
         "ground_truth_edge_end_px": truth_end,
         "estimated_edge_start_px": estimated_start,
         "estimated_edge_end_px": estimated_end,
-        "estimated_displacement_px": float(slope),
+        "estimated_displacement_px_over_sequence": float(slope),
+        "trajectory_rmse_px": float(np.sqrt(np.mean((np.asarray(estimates)[valid] - (20.0 + 0.7 * 119 * times[valid])) ** 2))),
+        "trajectory_mae_px": float(np.mean(np.abs(np.asarray(estimates)[valid] - (20.0 + 0.7 * 119 * times[valid])))),
         "interpretation": "Demonstrates that binned event activity can preserve a moving-edge trajectory in this controlled synthetic case. It does not establish performance on real event-camera data.",
         "limitations": [
             "One-dimensional constant-velocity edge, not a general scene.",
