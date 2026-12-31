@@ -1,6 +1,6 @@
 # DARK LIGHT — Reproducible Research Programme
 
-This directory contains three **research prototypes**, not completed scientific discoveries. Each project separates published background knowledge from DARK LIGHT's own computational experiments.
+This directory contains five **research tracks**: three computational prototypes and two literature-led analysis proposals. None is presented as a completed scientific discovery. Each track separates published background knowledge from DARK LIGHT's own work.
 
 ## Research tracks
 
@@ -10,6 +10,7 @@ This directory contains three **research prototypes**, not completed scientific 
 | ORIENT-001 | How accurately can a spacecraft's attitude be recovered from two reference vectors? | Synthetic attitude simulation, noisy vector measurements, TRIAD estimate and angular-error report |
 | EBSR-001 | What motion information can be reconstructed from asynchronous brightness-change events? | Synthetic event-stream generator, time-surface reconstruction, trajectory estimate and error metrics |
 | SOLAR-ECHO 001 | How do solar radio-burst signatures compare in time with satellite X-ray flare measurements? | Proposed multi-instrument UTC-aligned event-analysis pipeline; literature survey complete, data analysis not yet performed |
+| CME-TRACK 001 | Can a drag-based ensemble estimate a range of CME arrival times at Earth? | Proposed Python DBM reproduction and uncertainty ensemble; literature survey complete, no forecast or validation run yet |
 
 ## Reproduce
 
@@ -71,3 +72,12 @@ Outputs are written to `research/outputs/`. EXO-SCAN downloads public data from 
 
 
 **2026-12-31 — SOLAR-ECHO 001 literature survey and project design.** A new proposed research track compares solar radio dynamic spectra with GOES X-ray measurements. This is a literature-based proposal only; no radio/X-ray event matching or observational result is claimed. e-CALLISTO host contact and data-use conditions must be satisfied before using station data.
+
+12. Vršnak et al. (2013), *Propagation of Interplanetary Coronal Mass Ejections: The Drag-Based Model*, DOI: https://doi.org/10.1007/s11207-012-0035-4
+13. Dumbović et al. (2018), *The Drag-Based Ensemble Model (DBEM) for Coronal Mass Ejection Propagation*, DOI: https://doi.org/10.3847/1538-4357/aaaa66
+14. NASA CCMC DBM model: https://ccmc.gsfc.nasa.gov/models/DBM~cdbm_201510/
+15. NASA CCMC Earth CME Scoreboard: https://ccmc.gsfc.nasa.gov/scoreboards/cme/earth/
+16. Kay et al. (2024), *Updating Measures of CME Arrival Time Errors*, DOI: https://doi.org/10.1029/2024SW003951
+17. NOAA SWPC, *Solar Wind Data and Display Changes* (30 June 2026): https://swpc-drupal.woc.noaa.gov/news/solar-wind-data-and-display-changes
+
+**2026-12-31 — CME-TRACK 001 literature survey and project design.** Proposed a laptop-only drag-based CME arrival ensemble. The immediate validation gate is reproducing one documented NASA CCMC DBM case; no DARK LIGHT forecast or operational capability is claimed.
