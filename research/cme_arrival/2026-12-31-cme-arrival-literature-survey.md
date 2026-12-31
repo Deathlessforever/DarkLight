@@ -35,7 +35,7 @@ NASA's Community Coordinated Modeling Center (CCMC) maintains a production DBM t
 
 1. **NASA CCMC — Drag-Based Model (DBM), production model page.**  
    https://ccmc.gsfc.nasa.gov/models/DBM~cdbm_201510/  
-   Model description, assumptions, inputs and outputs. Page last updated 2026-12-30; accessed 2026-12-31.
+   Model description, assumptions, inputs and outputs. Page last updated 2026-08-08; accessed 2026-12-31.
 
 2. **Vršnak et al. (2013), “Propagation of Interplanetary Coronal Mass Ejections: The Drag-Based Model,” Solar Physics 285, 295–315.**  
    https://doi.org/10.1007/s11207-012-0035-4  
