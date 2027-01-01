@@ -7,7 +7,16 @@
 <main>
 <aside>
 <section class="panel"><h2>01 / ARTIFICIAL EYES</h2><video id="video" autoplay muted playsinline></video><div class="row"><button id="start">Start camera</button><button id="stop" disabled>Stop</button></div><p id="camStatus" class="note">Camera off. Start it to grant browser permission.</p><div class="metric"><span>Sensor</span><b id="sensor">Standby</b></div><div class="metric"><span>Mean brightness</span><b id="brightness">—</b></div><div class="metric"><span>Frame change</span><b id="motion">—</b></div><p class="note">This first visual sensor measures brightness and pixel change locally; it does not yet recognise objects.</p></section>
-<section class="panel"><h2>02 / PROCESSING FLOW</h2><div class="pipeline" id="pipeline"><div><span>Camera / text input</span><b>Standby</b></div><div><span>Feature measurement</span><b>Standby</b></div><div><span>Memory retrieval</span><b>Standby</b></div><div><span>Reasoning</span><b>Standby</b></div></div></section>
+
+<section class="panel" id="voicePanel">
+<h2>08 / HUMAN INTERACTION · VOICE & EYE AWARENESS</h2>
+<div class="metric"><span>Eye state</span><b id="eyeState">Not calibrated</b></div>
+<div class="metric"><span>Assistant</span><b id="voiceState">Standby</b></div>
+<div class="metric"><span>Microphone</span><b id="micState">Off</b></div>
+<div class="row"><button id="voiceEnable">Enable voice assistant</button><button id="voiceDisable" disabled>Disable</button></div>
+<p class="note" id="voiceHelp">Enable camera and microphone permissions. When face tracking detects open eyes, the assistant becomes attentive. Say “DARK LIGHT” to wake it, then ask a question.</p>
+<div id="voiceTranscript" class="note" style="min-height:28px;margin-top:8px">Conversation will appear here.</div>
+</section>\n<section class="panel"><h2>02 / PROCESSING FLOW</h2><div class="pipeline" id="pipeline"><div><span>Camera / text input</span><b>Standby</b></div><div><span>Feature measurement</span><b>Standby</b></div><div><span>Memory retrieval</span><b>Standby</b></div><div><span>Reasoning</span><b>Standby</b></div></div></section>
 <section class="panel"><h2>03 / SYSTEM METRICS</h2><div class="metric"><span>3D renderer</span><b class="good">Online</b></div><div class="metric"><span>Camera</span><b id="cameraMetric">Off</b></div><div class="metric"><span>Reasoning runtime</span><b id="runtime">—</b></div><div class="metric"><span>Memory records</span><b id="count">0</b></div></section>
 </aside>
 <section class="center"><div id="brain">
@@ -64,7 +73,7 @@ data.forEach(d=>{let b=document.createElement('button');b.textContent=d[0];b.onc
 let drag=false,px=0,py=0,auto=true;canvas.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointermove',e=>{if(drag){brain.rotation.y+=(e.clientX-px)*.008;brain.rotation.x+=(e.clientY-py)*.006;px=e.clientX;py=e.clientY}});canvas.addEventListener('wheel',e=>{cam.position.z=Math.max(5,Math.min(13,cam.position.z+e.deltaY*.006));e.preventDefault()},{passive:false});canvas.addEventListener('click',e=>{let r=canvas.getBoundingClientRect(),p=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(p,cam);let hit=ray.intersectObjects(meshes)[0];if(hit)choose(hit.object.userData)});
 function resize(){let w=root.clientWidth,h=root.clientHeight;cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe(root);resize();function animate(){requestAnimationFrame(animate);if(auto&&!drag)brain.rotation.y+=.0017;renderer.render(scene,cam)}animate();
 document.querySelector('#reset').onclick=()=>{brain.rotation.set(0,0,0);cam.position.set(0,.5,8)};document.querySelector('#spin').onclick=e=>{auto=!auto;e.target.textContent=auto?'Pause rotation':'Resume rotation'};document.querySelector('#zin').onclick=()=>cam.position.z=Math.max(5,cam.position.z-.6);document.querySelector('#zout').onclick=()=>cam.position.z=Math.min(13,cam.position.z+.6);
-let stream=null,previous=null,timer=null,video=document.querySelector('#video');document.querySelector('#start').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});video.srcObject=stream;await video.play();document.querySelector('#camStatus').textContent='Camera active in this browser tab.';document.querySelector('#sensor').textContent='Live';document.querySelector('#cameraMetric').textContent='On';document.querySelector('#start').disabled=true;document.querySelector('#stop').disabled=false;timer=setInterval(sample,700)}catch(e){document.querySelector('#camStatus').textContent='Camera error: '+e.message+'. Use HTTPS or localhost and allow camera access.'}};document.querySelector('#stop').onclick=()=>{clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;previous=null;document.querySelector('#sensor').textContent='Standby';document.querySelector('#cameraMetric').textContent='Off';document.querySelector('#start').disabled=false;document.querySelector('#stop').disabled=true;document.querySelector('#camStatus').textContent='Camera stopped.'};
+let stream=null,previous=null,timer=null,video=document.querySelector('#video');document.querySelector('#start').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});video.srcObject=stream;await video.play();document.querySelector('#camStatus').textContent='Camera active in this browser tab.';document.querySelector('#sensor').textContent='Live';document.querySelector('#cameraMetric').textContent='On';document.querySelector('#start').disabled=true;document.querySelector('#stop').disabled=false;timer=setInterval(sample,700)}catch(e){document.querySelector('#camStatus').textContent='Camera error: '+e.message+'. Use HTTPS or localhost and allow camera access.'}};document.querySelector('#stop').onclick=()=>{clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;previous=null;document.querySelector('#sensor').textContent='Standby';document.querySelector('#cameraMetric').textContent='Off';document.querySelector('#start').disabled=false;document.querySelector('#stop').disabled=true;document.querySelector('#camStatus').textContent='Camera stopped.'};
 function sample(){if(!video.videoWidth)return;let c=document.createElement('canvas');c.width=32;c.height=24;let x=c.getContext('2d',{willReadFrequently:true});x.drawImage(video,0,0,32,24);let d=x.getImageData(0,0,32,24).data,vals=[],sum=0,delta=0;for(let i=0;i<d.length;i+=4){let v=(d[i]+d[i+1]+d[i+2])/3;vals.push(v);sum+=v;if(previous)delta+=Math.abs(v-previous[i/4])}document.querySelector('#brightness').textContent=Math.round(sum/768)+'/255';document.querySelector('#motion').textContent=previous?Math.round(delta/768)+'/255':'—';previous=vals}
 const key='darklight_brain_memory_v01';let memory=JSON.parse(localStorage.getItem(key)||'[]');function safe(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function showMemory(){document.querySelector('#count').textContent=memory.length;document.querySelector('#memories').innerHTML=memory.length?memory.slice(-5).reverse().map(m=>'<div class="metric"><span>'+safe(m.q.slice(0,42))+'</span><b>'+new Date(m.t).toLocaleTimeString()+'</b></div>').join(''):'No stored memories.'}showMemory();
 function think(q){let s=q.toLowerCase(),a='I can structure this problem: define the objective, list known facts and constraints, generate candidate approaches, then verify the result.';if(/hello|^hi\b|hey/.test(s))a='Hello. The DARK LIGHT artificial-brain prototype is online.';else if(/camera|see|vision|image/.test(s))a='Visual sensor is '+(stream?'active':'off')+'. Current MVP measures frame brightness and pixel change; object recognition is not implemented.';else if(/memory|remember/.test(s))a='Persistent browser memory contains '+memory.length+' records.';else if(/brain|neuron|cortex/.test(s))a='This is a brain-inspired software architecture. The coloured regions are conceptual modules, not simulated biological neural tissue.';else{let m=q.match(/(-?\d+(?:\.\d+)?)\s*([+*/-])\s*(-?\d+(?:\.\d+)?)/);if(m){let x=+m[1],y=+m[3],op=m[2];a='Local arithmetic: '+x+' '+op+' '+y+' = '+(op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:y===0?'undefined (division by zero)':x/y)}}let words=s.split(/\W+/).filter(w=>w.length>3),hits=memory.filter(m=>words.some(w=>m.q.toLowerCase().includes(w)));if(hits.length)a+='\n\nRelated memory: '+hits[hits.length-1].q+' → '+hits[hits.length-1].a;return a}
@@ -132,5 +141,53 @@ let category='all';
 const results=document.getElementById('slResults'), detail=document.getElementById('slDetail'), search=document.getElementById('slSearch');
 function render(){let q=search.value.trim().toLowerCase();let shown=entries.filter(e=>(category==='all'||e[1]===category)&&(!q||e.join(' ').toLowerCase().includes(q)));results.innerHTML=shown.map((e,i)=>'<div class="sl-item" data-index="'+entries.indexOf(e)+'"><span class="sl-tag">'+e[1].toUpperCase()+' · '+e[2].toUpperCase()+'</span><strong>'+e[0]+'</strong><small>'+e[3]+'</small></div>').join('')||'<p class="sl-sub">No matching entries. Try another term.</p>';results.querySelectorAll('.sl-item').forEach(el=>el.onclick=()=>{let e=entries[+el.dataset.index];detail.innerHTML='<span class="sl-tag">'+e[1].toUpperCase()+' / '+e[2].toUpperCase()+'</span><h3>'+e[0]+'</h3><p>'+e[3]+'</p><div class="sl-eq">'+e[4]+'</div><p class="sl-sub">'+e[5]+'</p>'})}
 document.getElementById('slTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;document.querySelectorAll('#slTabs button').forEach(x=>x.classList.toggle('active',x===b));render()});search.addEventListener('input',render);render();
+})();
+</script>
+<script type="module">
+(async()=>{
+const $=id=>document.getElementById(id);
+const eye=$('eyeState'),voice=$('voiceState'),mic=$('micState'),help=$('voiceHelp'),transcript=$('voiceTranscript');
+let active=false,awake=false,recognition=null,faceLandmarker=null,lastSpoken='',lastSpeakAt=0,frameHandle=0;
+const say=(text)=>{if(!active||!('speechSynthesis'in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=1;u.volume=1;u.lang='en-IN';speechSynthesis.speak(u)};
+function setAwake(v){if(awake===v)return;awake=v;eye.textContent=v?'OPEN · ATTENTIVE':'CLOSED / FACE NOT DETECTED';voice.textContent=v?'Listening for wake phrase':'Waiting for eyes';}
+async function initFace(){
+try{
+ const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+ const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+ faceLandmarker=await vision.FaceLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:1});
+ const v=$('video');let last=0;
+ const loop=(now)=>{if(!active)return;if(faceLandmarker&&v.readyState>=2&&now-last>90){last=now;try{const r=faceLandmarker.detectForVideo(v,now);if(r.faceLandmarks?.length){const p=r.faceLandmarks[0];const d=(a,b)=>Math.hypot(p[a].x-p[b].x,p[a].y-p[b].y);const left=(d(159,145)+d(158,153))/(2*d(33,133));const right=(d(386,374)+d(385,380))/(2*d(362,263));setAwake((left+right)/2>0.19)}else setAwake(false)}catch(e){eye.textContent='Tracking unavailable'}}frameHandle=requestAnimationFrame(loop)};
+ frameHandle=requestAnimationFrame(loop);help.textContent='Eye tracking active. Keep your face visible. Say “DARK LIGHT” to wake the voice assistant; then speak your question.';
+}catch(e){eye.textContent='Unavailable';help.textContent='Eye tracking could not load (network/model permission). Voice wake phrase still works, but eyes-open detection is unavailable.'}
+}
+function respond(q){
+ const question=q.trim();if(!question)return;
+ transcript.textContent='You: '+question;
+ const m=question.match(/(-?\d+(?:\.\d+)?)\s*([+*/-])\s*(-?\d+(?:\.\d+)?)/);
+ let answer='I heard you say: '+question+'. My current voice interface is connected to the DARK LIGHT prototype. The full scientific reasoning engine is still under development.';
+ if(m){const a=+m[1],b=+m[3],op=m[2];answer='The result is '+(op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:b===0?'undefined because division by zero':a/b)+'.'}
+ const ql=question.toLowerCase();
+ if(/hello|hi\b|hey/.test(ql))answer='Hello. I am the DARK LIGHT artificial brain interface. I am listening.';
+ if(/who are you|your name/.test(ql))answer='I am the DARK LIGHT artificial brain prototype, an experimental human interaction and scientific computing system.';
+ $('answer').textContent=answer;transcript.textContent='You: '+question+'\nDARK LIGHT: '+answer;say(answer);
+}
+function startRecognition(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){mic.textContent='Unsupported';help.textContent='Speech recognition is not supported in this browser. Try Chrome. Voice output may still work.';return}
+ recognition=new SR();recognition.lang='en-IN';recognition.continuous=true;recognition.interimResults=false;
+ recognition.onstart=()=>mic.textContent='Listening';
+ recognition.onerror=e=>{mic.textContent='Mic: '+e.error};
+ recognition.onend=()=>{if(active){try{recognition.start()}catch(e){}}};
+ recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;const q=e.results[i][0].transcript.trim();if(!awake&&!/dark light/i.test(q))continue;if(/dark light/i.test(q)){setAwake(true);const now=Date.now();if(now-lastSpeakAt>2500){say('I am here. Go ahead.');lastSpeakAt=now}const rest=q.replace(/dark light/ig,'').trim();if(rest)respond(rest)}else respond(q)}};
+ try{recognition.start()}catch(e){mic.textContent='Start failed'}
+}
+$('voiceEnable').onclick=async()=>{
+ if(!navigator.mediaDevices?.getUserMedia){help.textContent='Camera and microphone require HTTPS and browser support.';return}
+ active=true;$('voiceEnable').disabled=true;$('voiceDisable').disabled=false;
+ try{if(!$('video').srcObject){const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('video').srcObject=s;await $('video').play();$('camStatus').textContent='Front camera active for eye awareness.';$('start').disabled=true;$('stop').disabled=false;$('cameraMetric').textContent='On';$('sensor').textContent='Live';}
+ await initFace();startRecognition();voice.textContent='Active';if('speechSynthesis'in window)say('DARK LIGHT voice interface online. I am ready when your eyes are open. Say DARK LIGHT to speak with me.');
+ }catch(e){active=false;voice.textContent='Permission required';help.textContent='Please allow camera access and try again: '+e.message;$('voiceEnable').disabled=false;$('voiceDisable').disabled=true}
+};
+$('voiceDisable').onclick=()=>{active=false;setAwake(false);if(recognition){recognition.onend=null;recognition.stop();recognition=null}cancelAnimationFrame(frameHandle);if(faceLandmarker){faceLandmarker.close();faceLandmarker=null}speechSynthesis?.cancel();voice.textContent='Standby';mic.textContent='Off';$('voiceEnable').disabled=false;$('voiceDisable').disabled=true;help.textContent='Voice assistant disabled. Camera stream remains active until you press Stop.'};
 })();
 </script></body></html>
