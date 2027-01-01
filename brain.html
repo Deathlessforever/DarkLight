@@ -24,7 +24,33 @@
 <section class="panel"><h2>SELECTED MODULE</h2><strong id="selected" style="color:var(--cyan)">Whole brain</strong><p id="description" class="muted">Choose a region in the 3D model or from the list.</p><div class="metric"><span>Computational role</span><b id="role">Integration</b></div></section>
 <section class="panel"><h2>05 / REASONING ENGINE</h2><textarea id="question" placeholder="Ask a question or enter a simple calculation..."></textarea><div class="row"><button id="run">Run reasoning</button><button id="clear">Clear memory</button></div><div id="answer" style="margin-top:9px">Awaiting input.</div><p class="note">Transparent local rule-based demonstrator. A trained general-purpose AI model is not integrated yet.</p></section>
 <section class="panel"><h2>06 / PERSISTENT MEMORY</h2><div id="memories" class="note">No stored memories.</div><p class="note">Stored in this browser only using local storage.</p></section>
-</aside></main><footer>DARK LIGHT · Artificial Brain v0.1 · Inspired by neuroscience, tested with measurable engineering · No consciousness claim</footer>
+</aside></main>
+<section id="scienceLab" style="max-width:1450px;margin:18px auto;padding:18px 16px;border:1px solid #1b4266;border-radius:14px;background:linear-gradient(145deg,#0c1b2e,#071222);color:#eaf4ff;font:14px/1.55 system-ui,sans-serif">
+<style>
+#scienceLab .sl-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+#scienceLab h2{font-size:18px;letter-spacing:1px;margin:0;color:#a9d9ff}
+#scienceLab .sl-sub{color:#91a8c2;max-width:850px;font-size:12px}
+#scienceLab input,#scienceLab select{background:#06101d;color:#eaf4ff;border:1px solid #28608b;border-radius:7px;padding:10px}
+#scienceLab input{width:min(420px,100%)}
+#scienceLab .sl-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+#scienceLab button{background:#102944;color:#eaf4ff;border:1px solid #28608b;border-radius:7px;padding:8px 11px;cursor:pointer}
+#scienceLab button.active{border-color:#42bfff;background:#123c5b}
+#scienceLab .sl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}
+#scienceLab .sl-item{padding:12px;border:1px solid #1b4266;border-radius:9px;background:#081526;cursor:pointer}
+#scienceLab .sl-item:hover{border-color:#42bfff}
+#scienceLab .sl-item strong{display:block;color:#d9f0ff;margin-bottom:5px}
+#scienceLab .sl-item small{color:#91a8c2}
+#scienceLab .sl-detail{margin-top:12px;padding:14px;border:1px solid #28608b;border-radius:9px;background:#06101d;min-height:110px}
+#scienceLab .sl-eq{font:16px ui-monospace,monospace;color:#69d6ff;margin:9px 0;overflow-wrap:anywhere}
+#scienceLab .sl-tag{font-size:10px;letter-spacing:1px;color:#43e69a}
+</style>
+<div class="sl-head"><div><h2>07 / UNIVERSAL SCIENCE & MATHEMATICS CORE</h2><div class="sl-sub">A growing, searchable library of established scientific laws, mathematical structures, equations and explicitly labelled speculative research. Selecting an entry reveals its meaning and domain.</div></div><input id="slSearch" placeholder="Search laws, equations, concepts…"></div>
+<div class="sl-tabs" id="slTabs"><button class="active" data-cat="all">All domains</button><button data-cat="physics">Physics</button><button data-cat="math">Mathematics</button><button data-cat="computing">Computing & systems</button><button data-cat="speculative">Speculative / unknown</button></div>
+<div class="sl-grid" id="slResults"></div>
+<div class="sl-detail" id="slDetail"><span class="sl-tag">SCIENTIFIC KNOWLEDGE CARD</span><p>Select a law or concept to inspect its equation, interpretation and status.</p></div>
+<p class="sl-sub">Evidence policy: established = experimentally/theoretically established within a stated domain; model = useful approximation; open = active research; speculative = hypothetical and not verified. “Alien mathematics” is treated as exploration of alternative axioms, logics, geometries and information systems—not as known extraterrestrial knowledge.</p>
+</section>
+<footer>DARK LIGHT · Artificial Brain v0.1 · Inspired by neuroscience, tested with measurable engineering · No consciousness claim</footer>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const root=document.querySelector('#brain'),canvas=document.querySelector('#view'),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,100);cam.position.set(0,.5,8);
@@ -43,4 +69,68 @@ function sample(){if(!video.videoWidth)return;let c=document.createElement('canv
 const key='darklight_brain_memory_v01';let memory=JSON.parse(localStorage.getItem(key)||'[]');function safe(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function showMemory(){document.querySelector('#count').textContent=memory.length;document.querySelector('#memories').innerHTML=memory.length?memory.slice(-5).reverse().map(m=>'<div class="metric"><span>'+safe(m.q.slice(0,42))+'</span><b>'+new Date(m.t).toLocaleTimeString()+'</b></div>').join(''):'No stored memories.'}showMemory();
 function think(q){let s=q.toLowerCase(),a='I can structure this problem: define the objective, list known facts and constraints, generate candidate approaches, then verify the result.';if(/hello|^hi\b|hey/.test(s))a='Hello. The DARK LIGHT artificial-brain prototype is online.';else if(/camera|see|vision|image/.test(s))a='Visual sensor is '+(stream?'active':'off')+'. Current MVP measures frame brightness and pixel change; object recognition is not implemented.';else if(/memory|remember/.test(s))a='Persistent browser memory contains '+memory.length+' records.';else if(/brain|neuron|cortex/.test(s))a='This is a brain-inspired software architecture. The coloured regions are conceptual modules, not simulated biological neural tissue.';else{let m=q.match(/(-?\d+(?:\.\d+)?)\s*([+*/-])\s*(-?\d+(?:\.\d+)?)/);if(m){let x=+m[1],y=+m[3],op=m[2];a='Local arithmetic: '+x+' '+op+' '+y+' = '+(op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:y===0?'undefined (division by zero)':x/y)}}let words=s.split(/\W+/).filter(w=>w.length>3),hits=memory.filter(m=>words.some(w=>m.q.toLowerCase().includes(w)));if(hits.length)a+='\n\nRelated memory: '+hits[hits.length-1].q+' → '+hits[hits.length-1].a;return a}
 document.querySelector('#run').onclick=()=>{let q=document.querySelector('#question').value.trim();if(!q){document.querySelector('#answer').textContent='Enter a question first.';return}let t=performance.now(),a=think(q),ms=performance.now()-t;memory.push({q,a,t:Date.now()});memory=memory.slice(-100);localStorage.setItem(key,JSON.stringify(memory));document.querySelector('#answer').textContent=a;document.querySelector('#runtime').textContent=ms.toFixed(3)+' ms';let n=memory.length;document.querySelector('#pipeline').innerHTML=[['Input capture',stream?'Camera live':'Text input'],['Feature measurement','Complete'],['Memory retrieval',n+' records'],['Reasoning','Complete']].map(v=>'<div><span>'+v[0]+'</span><b class="good">'+v[1]+'</b></div>').join('');showMemory()};document.querySelector('#clear').onclick=()=>{memory=[];localStorage.removeItem(key);showMemory();document.querySelector('#answer').textContent='Browser memory cleared.'};
+</script>
+<script>
+(()=>{
+const entries=[
+["Newton's first law","physics","Established","An object remains at rest or in uniform straight-line motion unless acted on by a net external force.","ΣF = 0 ⇒ a = 0","Classical mechanics; inertial reference frames."],
+["Newton's second law","physics","Established","The net force determines the rate of change of momentum. For constant mass, force equals mass times acceleration.","ΣF = dp/dt; F = ma","Classical mechanics; speeds far below light speed."],
+["Newton's third law","physics","Established","Forces between interacting bodies occur in equal-magnitude, opposite-direction pairs.","Fₐᵦ = −Fᵦₐ","Interaction forces act on different bodies."],
+["Universal gravitation","physics","Established","Two point masses attract with a force proportional to their masses and inversely proportional to distance squared.","F = Gm₁m₂/r²","Newtonian weak-field approximation; general relativity is more complete."],
+["Conservation of energy","physics","Established","Energy is conserved in an isolated system; it can change form or move between system and surroundings.","ΔE_total = 0","Requires a clearly defined system; local/global subtleties arise in curved spacetime."],
+["Conservation of momentum","physics","Established","Total momentum remains constant when net external impulse is zero.","p = mv; Δp_total = 0","Isolated systems and translational symmetry."],
+["Conservation of angular momentum","physics","Established","Angular momentum is conserved when net external torque is zero.","τ = dL/dt; τ_ext = 0 ⇒ L = constant","Rotational symmetry."],
+["Thermodynamics: zeroth law","physics","Established","Thermal equilibrium is transitive and provides the basis for temperature.","A∼B and B∼C ⇒ A∼C","Defines empirical temperature."],
+["First law of thermodynamics","physics","Established","Energy supplied as heat and work changes a system's internal energy.","ΔU = Q − W","Sign convention here: W is work done by the system."],
+["Second law of thermodynamics","physics","Established","The entropy of an isolated system does not decrease.","ΔS_universe ≥ 0","Statistical and macroscopic thermodynamics."],
+["Ideal gas law","physics","Model","Relates pressure, volume, amount of substance and absolute temperature for an ideal gas.","PV = nRT","Approximation; real-gas deviations matter at high pressure/low temperature."],
+["Coulomb's law","physics","Established","Electrostatic force between point charges follows an inverse-square distance relation.","F = (1/4πε₀)|q₁q₂|/r²","Electrostatics; point charges or spherical symmetry."],
+["Gauss's law","physics","Established","Electric flux through a closed surface equals enclosed charge divided by permittivity.","∮E·dA = Q_enclosed/ε₀","One of Maxwell's equations."],
+["Faraday's law","physics","Established","Changing magnetic flux induces an electromotive force.","∮E·dl = −dΦB/dt","Electromagnetic induction."],
+["Ampère–Maxwell law","physics","Established","Magnetic fields arise from electric current and changing electric fields.","∮B·dl = μ₀I + μ₀ε₀ dΦE/dt","One of Maxwell's equations."],
+["Lorentz force","physics","Established","A charged particle experiences electric and magnetic forces.","F = q(E + v×B)","Classical electromagnetism."],
+["Ohm's law","physics","Model","For an ohmic component under fixed conditions, current is proportional to voltage.","V = IR","Not universal; many materials and devices are nonlinear."],
+["Snell's law","physics","Established","Light changes direction at an interface according to refractive indices.","n₁ sinθ₁ = n₂ sinθ₂","Geometrical optics at a refracting interface."],
+["Wave equation","physics","Established","Describes propagation of waves through space and time.","∂²u/∂t² = c²∇²u","Applies to many linear wave systems."],
+["Special relativity","physics","Established","The laws of physics are the same in inertial frames and vacuum light speed is invariant.","E² = (pc)² + (mc²)²","Flat spacetime; includes E=mc² at rest."],
+["Time dilation","physics","Established","A moving clock is measured to tick more slowly relative to an inertial observer.","Δt = γΔτ; γ = 1/√(1−v²/c²)","Special relativity."],
+["Schrödinger equation","physics","Established","Quantum state evolution is governed by a Hamiltonian operator.","iℏ ∂ψ/∂t = Ĥψ","Non-relativistic quantum mechanics."],
+["Heisenberg uncertainty","physics","Established","Certain pairs of observables have a lower bound on the product of their standard deviations.","Δx Δp ≥ ℏ/2","Quantum state uncertainty, not merely instrument error."],
+["de Broglie relation","physics","Established","Matter has a wavelength inversely proportional to momentum.","λ = h/p","Quantum wave-particle behaviour."],
+["Einstein field equations","physics","Established","Spacetime curvature is related to energy and momentum.","Gμν + Λgμν = (8πG/c⁴)Tμν","General relativity; solutions depend on matter-energy content."],
+["Hubble–Lemaître law","physics","Established","At sufficiently large scales, recession velocity is approximately proportional to distance in the nearby universe.","v ≈ H₀d","Cosmological expansion; simple low-redshift form."],
+["Fick's first law","physics","Established","Diffusive flux points down a concentration gradient.","J = −D∇c","Continuum diffusion approximation."],
+["Bernoulli equation","physics","Model","Along a streamline in steady, incompressible, low-viscosity flow, pressure, kinetic and potential terms balance.","P + ½ρv² + ρgh = constant","Restricted fluid-flow assumptions."],
+["Pythagorean theorem","math","Established","In a right triangle, the square of the hypotenuse equals the sum of squares of the legs.","a² + b² = c²","Euclidean geometry."],
+["Quadratic formula","math","Established","Gives roots of a quadratic equation.","x = (−b ± √(b²−4ac))/(2a)","For ax²+bx+c=0 and a≠0."],
+["Fundamental theorem of algebra","math","Established","Every non-constant polynomial with complex coefficients has at least one complex root, counting multiplicity.","p(z)=0 has n complex roots","Algebra over the complex numbers."],
+["Fundamental theorem of calculus","math","Established","Differentiation and integration are inverse operations under suitable conditions.","d/dx ∫ₐˣ f(t)dt = f(x)","Requires appropriate continuity/integrability assumptions."],
+["Chain rule","math","Established","Differentiation of a composition multiplies the derivative of the outer function by that of the inner function.","(f∘g)'(x)=f'(g(x))g'(x)","Differential calculus."],
+["Bayes' theorem","math","Established","Updates the probability of a hypothesis after observing evidence.","P(H|E)=P(E|H)P(H)/P(E)","Probability; P(E)>0."],
+["Pythagorean identity","math","Established","Relates sine and cosine of the same angle.","sin²θ + cos²θ = 1","Trigonometry."],
+["Euler's identity","math","Established","Connects exponential, trigonometric and complex constants.","e^(iπ)+1=0","Complex analysis."],
+["Cauchy–Schwarz inequality","math","Established","The magnitude of an inner product is bounded by the product of vector norms.","|⟨u,v⟩|² ≤ ||u||²||v||²","Inner-product spaces."],
+["Fourier transform","math","Established","Represents a signal in terms of its frequency components.","F(ω)=∫f(t)e^(−iωt)dt","Signal processing and harmonic analysis; convention varies."],
+["Taylor series","math","Model","Approximates a sufficiently smooth function near a point using derivatives.","f(x)=Σ f⁽ⁿ⁾(a)(x−a)ⁿ/n!","Convergence is not guaranteed for every smooth function."],
+["Linear algebra","math","Established","Studies vectors, linear maps, matrices, eigenvalues and vector spaces.","Av = λv","Core language of quantum mechanics, graphics and machine learning."],
+["Graph theory","math","Established","Studies vertices and edges, paths, connectivity, colouring and networks.","G=(V,E)","Useful for networks, computation and physical systems."],
+["Topology","math","Established","Studies properties preserved under continuous deformation.","Open sets; continuity; homeomorphism","A broad mathematical framework."],
+["Non-Euclidean geometry","math","Established","Geometries in which Euclid's parallel postulate is replaced or altered.","Σ angles ≠ 180° (spherical/hyperbolic cases)","Relevant to curved spaces and general relativity."],
+["Information theory","computing","Established","Quantifies uncertainty and information in random variables.","H(X)=−Σp(x)log₂p(x)","Shannon entropy; assumes a probability distribution."],
+["Algorithmic complexity","computing","Established","Describes how resource use scales with input size.","O(n), O(n log n), O(n²)","Asymptotic analysis; constants and hardware still matter."],
+["Control theory","computing","Established","Studies how to make dynamic systems behave as desired using feedback.","ẋ=Ax+Bu; y=Cx+Du","Model-based control and stability analysis."],
+["Cellular automata","computing","Established","Discrete grids evolve by local update rules and can produce complex global behaviour.","sᵢ(t+1)=f(neighbourhood)","Useful for exploring emergent computation."],
+["Alternative axiom systems","speculative","Hypothetical research","Explore internally consistent mathematical worlds by changing foundational axioms, then prove what follows and test consistency.","Axioms → theorems → consistency questions","Not alien knowledge; a legitimate way to investigate alternative formal systems."],
+["Non-classical logics","speculative","Established field / open applications","Explore reasoning systems beyond classical true/false logic, including intuitionistic, modal, paraconsistent and many-valued logics.","Truth values and inference rules depend on the logic","These are human-developed mathematical systems; not evidence of extraterrestrial use."],
+["Higher-dimensional geometry","speculative","Established mathematics","Study spaces with more than three dimensions and their projections, metrics and symmetries.","d-dimensional vectors; metric gᵢⱼ","Mathematically rigorous; physical existence of extra dimensions is unconfirmed."],
+["Alien mathematics exploration","speculative","Hypothetical / unverified","A research sandbox for asking what mathematics an independent intelligence might invent: different primitives, symbols, axioms, number systems or geometries.","Define primitives → axioms → derive theorems → seek contradictions","No verified evidence tells us what extraterrestrial mathematics would look like."],
+["Emergent physical laws","speculative","Active research question","Investigate whether large-scale laws can emerge from simpler microscopic rules.","Micro-dynamics → coarse-graining → effective laws","A broad research approach, not a single confirmed universal theory."],
+["Quantum gravity","speculative","Open research","Seeks a consistent framework combining quantum theory and gravity.","No experimentally confirmed complete theory","Major open problem in fundamental physics."],
+["Unification of forces","speculative","Open research","Investigates whether interactions arise from a deeper unified description.","Candidate frameworks; no confirmed final theory","Distinguish tested Standard Model/GR from unverified extensions."]
+];
+let category='all';
+const results=document.getElementById('slResults'), detail=document.getElementById('slDetail'), search=document.getElementById('slSearch');
+function render(){let q=search.value.trim().toLowerCase();let shown=entries.filter(e=>(category==='all'||e[1]===category)&&(!q||e.join(' ').toLowerCase().includes(q)));results.innerHTML=shown.map((e,i)=>'<div class="sl-item" data-index="'+entries.indexOf(e)+'"><span class="sl-tag">'+e[1].toUpperCase()+' · '+e[2].toUpperCase()+'</span><strong>'+e[0]+'</strong><small>'+e[3]+'</small></div>').join('')||'<p class="sl-sub">No matching entries. Try another term.</p>';results.querySelectorAll('.sl-item').forEach(el=>el.onclick=()=>{let e=entries[+el.dataset.index];detail.innerHTML='<span class="sl-tag">'+e[1].toUpperCase()+' / '+e[2].toUpperCase()+'</span><h3>'+e[0]+'</h3><p>'+e[3]+'</p><div class="sl-eq">'+e[4]+'</div><p class="sl-sub">'+e[5]+'</p>'})}
+document.getElementById('slTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;document.querySelectorAll('#slTabs button').forEach(x=>x.classList.toggle('active',x===b));render()});search.addEventListener('input',render);render();
+})();
 </script></body></html>
