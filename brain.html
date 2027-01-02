@@ -169,7 +169,7 @@ function respond(q){
  const ql=question.toLowerCase();
  const vision=window.darkLightVision||{active:false,labels:[]};
  if(/what.*(see|in front)|what is in front|what.*camera|identify.*(object|this)|describe.*(this|scene)|look at/.test(ql)){answer=vision.active&&vision.labels.length?'I can currently recognise '+vision.labels.join(', ')+'. These are visual model predictions, so I may make mistakes.':vision.active?'I am looking through the camera, but I cannot confidently identify an object in this frame. Try moving it closer or improving the lighting.':'My artificial eyes are not active yet. Please start the camera first.';}
- else if(/hello|^hi\\b|hey/.test(ql))answer='Hello! I am DARK LIGHT. It is good to hear from you. What would you like me to look at or help you with?';
+ else if(/hello|^hi\b|hey/.test(ql))answer='Hello! I am DARK LIGHT. It is good to hear from you. What would you like me to look at or help you with?';
  else if(/who are you|your name/.test(ql))answer='I am the DARK LIGHT artificial brain prototype. I combine camera perception, voice interaction, local memory and experimental reasoning modules.';
  else if(/how are you/.test(ql))answer='All systems I can access are ready. My camera and voice status are shown on the control panel.';
  else if(/time/.test(ql))answer='The current time on this device is '+new Date().toLocaleTimeString()+'.';
@@ -178,7 +178,7 @@ function respond(q){
  else if(/stop talking|be quiet|stop speaking/.test(ql)){speechSynthesis.cancel();answer='Okay. I will stop speaking.';}
  else if(/thank/.test(ql))answer='You are welcome. I am here whenever you need me.';
  else if(window.darkLightBrain?.think){answer=window.darkLightBrain.think(question);}
- $('answer').textContent=answer;transcript.textContent='You: '+question+'\\nDARK LIGHT: '+answer;say(answer);
+ $('answer').textContent=answer;transcript.textContent='You: '+question+'\nDARK LIGHT: '+answer;say(answer);
 }
 function startRecognition(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
