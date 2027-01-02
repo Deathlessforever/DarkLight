@@ -77,30 +77,46 @@ const data=[
  ['LEARNING NODE',0xffd45c,[-1.35,-.42,-.2],[.55,.62,.55],'Represents feedback, adaptation and model-update experiments.']
 ];
 const meshes=[],links=[],pulses=[];
-const nodeGeo=new THREE.IcosahedronGeometry(1,4);
+function makeNeuralShell(side){
+ const geo=new THREE.SphereGeometry(1,96,72);
+ const p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){
+  let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  const fold=Math.sin(y*17+Math.sin(z*9)*1.8)*.035+Math.sin(z*22+x*5)*.018;
+  const swell=1+fold;
+  p.setXYZ(i,x*swell,y*swell,z*swell);
+ }
+ geo.computeVertexNormals();
+ const mat=new THREE.MeshPhysicalMaterial({color:side<0?0x173c68:0x34215f,metalness:.72,roughness:.24,transparent:true,opacity:.9,clearcoat:1,clearcoatRoughness:.12,emissive:side<0?0x062a48:0x190a3a,emissiveIntensity:.5});
+ const lobe=new THREE.Mesh(geo,mat);lobe.scale.set(.98,1.42,.78);lobe.position.set(side*.61,.12,0);brain.add(lobe);
+ const wire=new THREE.Mesh(new THREE.WireframeGeometry(geo),new THREE.LineBasicMaterial({color:side<0?0x38dfff:0xa77aff,transparent:true,opacity:.19}));
+ wire.scale.copy(lobe.scale);wire.position.copy(lobe.position);brain.add(wire);
+}
+makeNeuralShell(-1);makeNeuralShell(1);
+const nodeGeo=new THREE.IcosahedronGeometry(1,2);
 data.forEach((d,i)=>{
- const mat=new THREE.MeshPhysicalMaterial({color:d[1],emissive:d[1],emissiveIntensity:.42,roughness:.22,metalness:.38,clearcoat:1,clearcoatRoughness:.18});
- const m=new THREE.Mesh(nodeGeo,mat);m.position.set(...d[2]);m.scale.set(...d[3]);m.userData=d;brain.add(m);meshes.push(m);
- const wire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.015,2),new THREE.MeshBasicMaterial({color:d[1],wireframe:true,transparent:true,opacity:.16}));
- wire.position.copy(m.position);wire.scale.copy(m.scale);brain.add(wire);
+ const mat=new THREE.MeshPhysicalMaterial({color:d[1],emissive:d[1],emissiveIntensity:.7,roughness:.16,metalness:.62,clearcoat:1});
+ const m=new THREE.Mesh(nodeGeo,mat);m.position.set(...d[2]);m.scale.set(.17,.17,.17);m.userData=d;brain.add(m);meshes.push(m);
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(.25,.009,8,48),new THREE.MeshBasicMaterial({color:d[1],transparent:true,opacity:.8}));
+ halo.position.copy(m.position);halo.rotation.set(i*.5,i*.8,i*.3);brain.add(halo);
 });
-const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.53,5),new THREE.MeshPhysicalMaterial({color:0x9deaff,emissive:0x168bff,emissiveIntensity:1.15,metalness:.55,roughness:.16,clearcoat:1}));
+const core=new THREE.Mesh(new THREE.OctahedronGeometry(.42,2),new THREE.MeshPhysicalMaterial({color:0xc8f7ff,emissive:0x168bff,emissiveIntensity:1.8,metalness:.75,roughness:.1,clearcoat:1}));
 brain.add(core);
-const coreRing=new THREE.Mesh(new THREE.TorusGeometry(.78,.018,10,100),new THREE.MeshBasicMaterial({color:0x57d9ff,transparent:true,opacity:.8}));
+const coreRing=new THREE.Mesh(new THREE.TorusGeometry(.7,.025,12,120),new THREE.MeshBasicMaterial({color:0x54e7ff,transparent:true,opacity:.9}));
 coreRing.rotation.x=Math.PI/2.5;brain.add(coreRing);
-const coreRing2=new THREE.Mesh(new THREE.TorusGeometry(.92,.009,8,100),new THREE.MeshBasicMaterial({color:0x9a75ff,transparent:true,opacity:.55}));
+const coreRing2=new THREE.Mesh(new THREE.TorusGeometry(.9,.012,10,120),new THREE.MeshBasicMaterial({color:0xa879ff,transparent:true,opacity:.65}));
 coreRing2.rotation.y=Math.PI/2.8;brain.add(coreRing2);
 for(let i=0;i<data.length;i++){
  const a=new THREE.Vector3(...data[i][2]),b=new THREE.Vector3(0,0,0);
- const mid=a.clone().multiplyScalar(.52);mid.z+=.42*(i%2?1:-1);
+ const mid=a.clone().multiplyScalar(.52);mid.z+=.38*(i%2?1:-1);
  const curve=new THREE.QuadraticBezierCurve3(a,mid,b);
- const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,36,.012,7,false),new THREE.MeshBasicMaterial({color:data[i][1],transparent:true,opacity:.48}));
- brain.add(tube);links.push(curve);
- const pulse=new THREE.Mesh(new THREE.SphereGeometry(.045,12,12),new THREE.MeshBasicMaterial({color:0xe8fbff,emissive:0x7bdcff,emissiveIntensity:1.2}));
+ const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,44,.014,8,false),new THREE.MeshBasicMaterial({color:data[i][1],transparent:true,opacity:.68}));
+ brain.add(tube);
+ const pulse=new THREE.Mesh(new THREE.SphereGeometry(.045,12,12),new THREE.MeshBasicMaterial({color:0xeaffff,emissive:0x7bdcff,emissiveIntensity:1.5}));
  brain.add(pulse);pulses.push({mesh:pulse,curve,offset:i/data.length});
 }
-const shell=new THREE.Mesh(new THREE.SphereGeometry(1.95,48,32),new THREE.MeshBasicMaterial({color:0x4ccfff,wireframe:true,transparent:true,opacity:.035}));
-shell.scale.set(1.12,.78,.62);brain.add(shell);
+const crown=new THREE.Mesh(new THREE.TorusKnotGeometry(1.7,.012,220,8,2,5),new THREE.MeshBasicMaterial({color:0x56bfff,transparent:true,opacity:.22}));
+crown.scale.set(1,.8,.6);brain.add(crown);
 let selected=null;function choose(d){selected=d;document.querySelector('#selected').textContent=d[0];document.querySelector('#description').textContent=d[4];document.querySelector('#role').textContent=d[0]==='Frontal lobe'?'Planning':d[0]==='Occipital lobe'?'Vision':'Specialised module';meshes.forEach(m=>m.material.emissiveIntensity=m.userData===d?.7:.2)}
 data.forEach(d=>{let b=document.createElement('button');b.textContent=d[0];b.onclick=()=>choose(d);document.querySelector('#regions').append(b)});choose(data[0]);
 let drag=false,px=0,py=0,auto=true;canvas.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointermove',e=>{if(drag){brain.rotation.y+=(e.clientX-px)*.008;brain.rotation.x+=(e.clientY-py)*.006;px=e.clientX;py=e.clientY}});canvas.addEventListener('wheel',e=>{cam.position.z=Math.max(5,Math.min(13,cam.position.z+e.deltaY*.006));e.preventDefault()},{passive:false});canvas.addEventListener('click',e=>{let r=canvas.getBoundingClientRect(),p=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(p,cam);let hit=ray.intersectObjects(meshes)[0];if(hit)choose(hit.object.userData)});
